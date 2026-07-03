@@ -1,0 +1,795 @@
+<title>630 記帳 · 旅行雙幣別記帳本</title>
+
+<style>
+  :root{
+    --paper:#eef1ea;
+    --surface:#ffffff;
+    --surface-2:#f4f6f1;
+    --ink:#16211d;
+    --ink-soft:#54615a;
+    --ink-muted:#8a938c;
+    --line:#dbe1d6;
+    --accent:#2b5d56;
+    --accent-soft:#e4ece9;
+    --on-accent:#ffffff;
+    --gold:#a67c27;
+    --income:#0ca30c;
+    --warning:#fab219;
+    --critical:#d03b3b;
+    --shadow:rgba(22,33,29,0.10);
+    --toast-bg:#20302a;
+    --toast-ink:#f2f5ef;
+    --radius-s:10px;
+    --radius-m:16px;
+    --radius-l:22px;
+    --c1:#2a78d6; --c2:#1baf7a; --c3:#eda100; --c4:#008300;
+    --c5:#4a3aa7; --c6:#e34948; --c7:#e87ba4; --c8:#eb6834;
+    --font-ui:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+    --font-mono:ui-monospace,"SF Mono","Cascadia Mono","Segoe UI Mono",Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#101715;
+      --surface:#1b2420;
+      --surface-2:#161e1a;
+      --ink:#eef2ee;
+      --ink-soft:#b7c2bb;
+      --ink-muted:#7c8983;
+      --line:#2a3530;
+      --accent:#6fb3a3;
+      --accent-soft:#20342e;
+      --on-accent:#0d1512;
+      --gold:#d8b45c;
+      --shadow:rgba(0,0,0,0.35);
+      --c1:#3987e5; --c2:#199e70; --c3:#c98500; --c4:#008300;
+      --c5:#9085e9; --c6:#e66767; --c7:#d55181; --c8:#d95926;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#101715; --surface:#1b2420; --surface-2:#161e1a; --ink:#eef2ee;
+    --ink-soft:#b7c2bb; --ink-muted:#7c8983; --line:#2a3530; --accent:#6fb3a3;
+    --accent-soft:#20342e; --on-accent:#0d1512; --gold:#d8b45c; --shadow:rgba(0,0,0,0.35);
+    --c1:#3987e5; --c2:#199e70; --c3:#c98500; --c4:#008300; --c5:#9085e9; --c6:#e66767; --c7:#d55181; --c8:#d95926;
+  }
+  :root[data-theme="light"]{
+    --paper:#eef1ea; --surface:#ffffff; --surface-2:#f4f6f1; --ink:#16211d;
+    --ink-soft:#54615a; --ink-muted:#8a938c; --line:#dbe1d6; --accent:#2b5d56;
+    --accent-soft:#e4ece9; --on-accent:#ffffff; --gold:#a67c27; --shadow:rgba(22,33,29,0.10);
+    --c1:#2a78d6; --c2:#1baf7a; --c3:#eda100; --c4:#008300; --c5:#4a3aa7; --c6:#e34948; --c7:#e87ba4; --c8:#eb6834;
+  }
+
+  *,*::before,*::after{box-sizing:border-box;}
+  body{background:var(--paper); color:var(--ink); font-family:var(--font-ui); -webkit-font-smoothing:antialiased;}
+  button,input{font-family:inherit;}
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+
+  .app-header{
+    position:sticky; top:0; z-index:5; background:var(--surface);
+    padding:16px 20px 13px; border-bottom:2px dashed var(--line);
+    display:flex; align-items:baseline; justify-content:space-between;
+  }
+  .app-header__brand{font-size:19px; font-weight:800; letter-spacing:.02em; display:flex; align-items:center; gap:8px;}
+  .app-header__sub{font-size:11px; color:var(--ink-muted); font-family:var(--font-mono); letter-spacing:.03em;}
+
+  #views{padding:16px 16px calc(92px + env(safe-area-inset-bottom)); max-width:480px; margin:0 auto;}
+  .view{display:none;}
+  .view.active{display:block; animation:fadeIn .18s ease;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;}}
+
+  .tabbar{
+    position:fixed; left:0; right:0; bottom:0; z-index:10; display:flex;
+    background:var(--surface); border-top:1px solid var(--line);
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+    max-width:480px; margin:0 auto;
+  }
+  .tab{flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 4px; background:none; border:0; color:var(--ink-muted); font-size:11px; border-radius:14px; cursor:pointer;}
+  .tab.active{color:var(--accent); background:var(--accent-soft); font-weight:700;}
+  .tab__icon{font-size:19px;}
+
+  .summary-strip{display:flex; gap:10px; margin-bottom:16px;}
+  .summary-item{flex:1; background:var(--surface); border-radius:var(--radius-m); padding:12px 14px; box-shadow:0 1px 2px var(--shadow);}
+  .summary-item span{display:block; font-size:11px; color:var(--ink-muted); margin-bottom:4px;}
+  .summary-item strong{font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:16px;}
+
+  .entry-card{background:var(--surface); border-radius:var(--radius-l); padding:16px; box-shadow:0 1px 3px var(--shadow); margin-bottom:8px; display:flex; flex-direction:column; gap:12px;}
+  .seg{display:flex; background:var(--surface-2); border-radius:999px; padding:4px; gap:4px;}
+  .seg button{flex:1; border:0; background:transparent; padding:9px 10px; border-radius:999px; font-weight:700; font-size:13px; color:var(--ink-soft); cursor:pointer;}
+  .seg button.active{background:var(--surface); color:var(--ink); box-shadow:0 1px 2px var(--shadow);}
+  #typeSeg button[data-type="expense"].active{color:var(--critical);}
+  #typeSeg button[data-type="income"].active{color:var(--income);}
+
+  .amount-row{display:flex; align-items:center; gap:10px;}
+  #amountInput{flex:1; min-width:0; border:0; border-bottom:2px solid var(--line); background:transparent; font-family:var(--font-mono); font-size:26px; font-weight:700; color:var(--ink); padding:6px 2px; font-variant-numeric:tabular-nums;}
+  #amountInput:focus{outline:none; border-color:var(--accent);}
+  .seg-currency{width:120px; flex:0 0 auto;}
+
+  .chips{display:flex; gap:8px; overflow-x:auto; padding-bottom:2px; -webkit-overflow-scrolling:touch;}
+  .chip{flex:0 0 auto; padding:8px 14px; border-radius:999px; border:1px solid var(--line); background:var(--surface); font-size:13px; color:var(--ink-soft); white-space:nowrap; cursor:pointer;}
+  .chip.active{background:var(--accent); border-color:var(--accent); color:var(--on-accent);}
+
+  .entry-row-2{display:flex; gap:10px;}
+  .entry-row-2 input{flex:1; min-width:0; border:1px solid var(--line); border-radius:12px; padding:9px 12px; background:var(--surface-2); font-size:14px; color:var(--ink);}
+
+  .btn-primary{background:var(--accent); color:var(--on-accent); border:0; border-radius:14px; padding:13px; font-size:15px; font-weight:700; cursor:pointer;}
+  .btn-primary:active{transform:scale(0.98);}
+  .btn-secondary{background:var(--surface-2); color:var(--ink); border:0; border-radius:14px; padding:11px 16px; font-weight:600; cursor:pointer;}
+  .btn-danger{background:var(--critical); color:#fff; border:0; border-radius:14px; padding:11px 16px; font-weight:700; cursor:pointer;}
+
+  .tx-list{margin-top:4px;}
+  .date-group{font-size:11px; color:var(--ink-muted); text-transform:uppercase; letter-spacing:.06em; margin:18px 2px 4px;}
+  .tx-row{display:flex; align-items:center; gap:12px; padding:10px 2px; border-bottom:1px dashed var(--line);}
+  .tx-row__icon{width:36px; height:36px; border-radius:50%; background:var(--surface-2); display:flex; align-items:center; justify-content:center; font-size:17px; flex:0 0 auto;}
+  .tx-row__main{flex:1; min-width:0;}
+  .tx-row__cat{font-weight:700; font-size:14px;}
+  .tx-row__note{font-size:12px; color:var(--ink-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .tx-row__amount{font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-weight:700; font-size:14px; flex:0 0 auto;}
+  .tx-row__amount.income{color:var(--income);}
+  .tx-row__del{border:0; background:none; color:var(--ink-muted); font-size:15px; padding:4px 2px; cursor:pointer; flex:0 0 auto;}
+
+  .card{background:var(--surface); border-radius:var(--radius-l); padding:16px; box-shadow:0 1px 3px var(--shadow); margin-bottom:14px;}
+  .card h3{margin:0 0 12px; font-size:13px; color:var(--ink-soft); font-weight:700; letter-spacing:.02em;}
+  .card.danger{border:1px solid rgba(208,59,59,0.35);}
+
+  .month-nav{display:flex; align-items:center; justify-content:center; gap:16px; margin-bottom:14px;}
+  .month-nav button{border:0; background:var(--surface-2); width:34px; height:34px; border-radius:50%; font-size:16px; color:var(--ink); cursor:pointer;}
+  .month-nav span{font-weight:700; font-size:15px; min-width:110px; text-align:center;}
+
+  .tiles{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px;}
+  .tile{background:var(--surface); border-radius:var(--radius-m); padding:12px 6px; text-align:center; box-shadow:0 1px 2px var(--shadow);}
+  .tile__label{font-size:11px; color:var(--ink-muted); margin-bottom:4px;}
+  .tile__value{font-family:var(--font-mono); font-weight:800; font-size:14px; font-variant-numeric:tabular-nums;}
+
+  .donut-wrap{position:relative; width:180px; height:180px; margin:0 auto 14px;}
+  #donutChart{width:100%; height:100%; display:block;}
+  .donut-center{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;}
+  .donut-center__amt{font-family:var(--font-mono); font-weight:800; font-size:15px; font-variant-numeric:tabular-nums;}
+  .donut-center__label{font-size:11px; color:var(--ink-muted); margin-top:2px;}
+
+  .legend-list{display:flex; flex-direction:column; gap:8px;}
+  .legend-row{display:flex; align-items:center; gap:8px; font-size:13px;}
+  .swatch{width:10px; height:10px; border-radius:3px; flex:0 0 auto;}
+  .legend-name{flex:1;}
+  .legend-amt{font-family:var(--font-mono); font-variant-numeric:tabular-nums; color:var(--ink-soft);}
+  .legend-pct{font-family:var(--font-mono); font-variant-numeric:tabular-nums; color:var(--ink-muted); width:36px; text-align:right;}
+
+  .trend-chart{display:flex; align-items:stretch; gap:10px; height:120px; padding-top:8px;}
+  .trend-bar-wrap{flex:1; display:flex; flex-direction:column; align-items:center; gap:6px;}
+  .trend-bar-track{flex:1; width:100%; display:flex; align-items:flex-end; justify-content:center;}
+  .trend-bar{width:60%; background:var(--accent-soft); border-radius:5px 5px 2px 2px; min-height:2px; transition:height .25s ease;}
+  .trend-bar.current{background:var(--accent);}
+  .trend-label{font-size:11px; color:var(--ink-muted);}
+  .trend-label.current{color:var(--accent); font-weight:700;}
+
+  .ticket{position:relative; border:1px dashed var(--gold);}
+  .ticket-row{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; gap:10px;}
+  .ticket-title{font-size:16px; font-weight:800;}
+  .ticket-sub{font-size:12px; color:var(--ink-muted); font-family:var(--font-mono); margin-top:2px;}
+  .ticket-actions{display:flex; gap:6px; flex:0 0 auto;}
+  .icon-btn{border:0; background:var(--surface-2); width:30px; height:30px; border-radius:50%; cursor:pointer; color:var(--ink-soft);}
+
+  .progress-track{position:relative; height:10px; background:var(--surface-2); border-radius:999px; margin:20px 0 10px;}
+  .progress-fill{height:100%; border-radius:999px; width:0%; transition:width .3s ease;}
+  .progress-fill.ok{background:var(--accent);}
+  .progress-fill.warning{background:var(--warning);}
+  .progress-fill.critical{background:var(--critical);}
+  .progress-plane{position:absolute; top:-14px; transform:translateX(-50%); font-size:16px; transition:left .3s ease;}
+
+  .ticket-numbers{font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:18px; font-weight:800; margin-bottom:4px;}
+  .ticket-status{font-size:13px; color:var(--ink-soft); margin-bottom:2px;}
+  .ticket-daily{font-size:12px; color:var(--gold); font-weight:600;}
+
+  .field{display:flex; flex-direction:column; gap:6px; font-size:12px; color:var(--ink-soft); margin-bottom:12px;}
+  .field input{border:1px solid var(--line); border-radius:12px; padding:9px 12px; font-size:14px; color:var(--ink); background:var(--surface-2);}
+  .field-row{display:flex; gap:10px;}
+  .field-row .field{flex:1;}
+  .modal-actions{display:flex; gap:10px; justify-content:flex-end; margin-top:4px;}
+
+  .empty-state{text-align:center; color:var(--ink-muted); font-size:13px; padding:24px 0;}
+  .empty-state-block{text-align:center; padding:32px 16px;}
+  .empty-emoji{font-size:34px; margin-bottom:10px;}
+  .empty-state-block p{color:var(--ink-soft); font-size:14px; margin-bottom:16px; line-height:1.6;}
+
+  .btn-row{display:flex; gap:10px; flex-wrap:wrap;}
+  .file-btn{display:inline-flex; align-items:center; justify-content:center; background:var(--surface-2); color:var(--ink); border-radius:14px; padding:11px 16px; font-weight:600; cursor:pointer; font-size:14px;}
+  .hint{font-size:12px; color:var(--ink-muted); margin-top:10px; line-height:1.6;}
+  .field-label{display:flex; align-items:center; gap:8px; font-size:14px; margin-bottom:4px; flex-wrap:wrap;}
+  .field-label input[type="number"]{width:90px; border:1px solid var(--line); border-radius:10px; padding:7px 10px; background:var(--surface-2); color:var(--ink); font-family:var(--font-mono);}
+
+  .modal-overlay{position:fixed; inset:0; background:rgba(0,0,0,0.42); display:flex; align-items:center; justify-content:center; z-index:100; padding:20px;}
+  .modal-box{background:var(--surface); border-radius:var(--radius-l); padding:20px; max-width:320px; width:100%; box-shadow:0 8px 24px rgba(0,0,0,0.25);}
+  .modal-box p{margin:0 0 16px; font-size:14px; line-height:1.6;}
+
+  .toast{position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:var(--toast-bg); color:var(--toast-ink); padding:10px 16px; border-radius:999px; font-size:13px; display:flex; align-items:center; gap:12px; z-index:200; box-shadow:0 6px 18px rgba(0,0,0,0.3); max-width:90%;}
+  .toast button{background:none; border:0; color:var(--gold); font-weight:700; cursor:pointer; white-space:nowrap;}
+</style>
+
+<header class="app-header">
+  <div class="app-header__brand">🎫 630 記帳</div>
+  <div class="app-header__sub">TWD ⇄ USD</div>
+</header>
+
+<main id="views">
+
+  <section id="view-home" class="view active">
+    <div class="summary-strip">
+      <div class="summary-item"><span>本月支出</span><strong id="sumExpense">NT$0</strong></div>
+      <div class="summary-item"><span>本月收入</span><strong id="sumIncome">NT$0</strong></div>
+    </div>
+
+    <form id="entryForm" class="entry-card">
+      <div class="seg" id="typeSeg">
+        <button type="button" data-type="expense" class="active">支出</button>
+        <button type="button" data-type="income">收入</button>
+      </div>
+      <div class="amount-row">
+        <input type="number" id="amountInput" inputmode="decimal" min="0" step="0.01" placeholder="0" required>
+        <div class="seg seg-currency" id="currencySeg">
+          <button type="button" data-curr="TWD" class="active">TWD</button>
+          <button type="button" data-curr="USD">USD</button>
+        </div>
+      </div>
+      <div class="chips" id="categoryChips"></div>
+      <div class="entry-row-2">
+        <input type="date" id="dateInput">
+        <input type="text" id="noteInput" placeholder="備註(選填)">
+      </div>
+      <button type="submit" class="btn-primary">記一筆</button>
+    </form>
+
+    <div id="txList" class="tx-list"></div>
+  </section>
+
+  <section id="view-stats" class="view">
+    <div class="month-nav">
+      <button type="button" id="prevMonth" aria-label="上個月">‹</button>
+      <span id="monthLabel"></span>
+      <button type="button" id="nextMonth" aria-label="下個月">›</button>
+    </div>
+    <div class="tiles">
+      <div class="tile"><div class="tile__label">支出</div><div class="tile__value" id="statExpense">NT$0</div></div>
+      <div class="tile"><div class="tile__label">收入</div><div class="tile__value" id="statIncome">NT$0</div></div>
+      <div class="tile"><div class="tile__label">結餘</div><div class="tile__value" id="statNet">NT$0</div></div>
+    </div>
+    <div class="card">
+      <h3>支出分類佔比</h3>
+      <div class="donut-wrap">
+        <svg id="donutChart" viewBox="0 0 100 100"></svg>
+        <div class="donut-center" id="donutCenter"></div>
+      </div>
+      <div id="legendList" class="legend-list"></div>
+    </div>
+    <div class="card">
+      <h3>近 6 個月支出趨勢</h3>
+      <div id="trendChart" class="trend-chart"></div>
+    </div>
+  </section>
+
+  <section id="view-travel" class="view">
+    <div id="travelEmpty" class="empty-state-block" hidden>
+      <div class="empty-emoji">🧳</div>
+      <p>幫美國工作期間設定一個旅行預算,隨時掌握花費進度。</p>
+      <button type="button" id="travelSetupBtn" class="btn-primary">設定旅行預算</button>
+    </div>
+
+    <form id="travelForm" class="card" hidden>
+      <h3>設定旅行預算</h3>
+      <label class="field">名稱
+        <input type="text" id="glLabel" placeholder="例如:美國工作 2026">
+      </label>
+      <div class="field-row">
+        <label class="field">開始日期<input type="date" id="glStart" required></label>
+        <label class="field">結束日期<input type="date" id="glEnd" required></label>
+      </div>
+      <label class="field">預算金額
+        <input type="number" id="glBudget" inputmode="decimal" min="0" step="1" required>
+      </label>
+      <div class="seg" id="glCurrencySeg" style="margin-bottom:14px;">
+        <button type="button" data-curr="TWD" class="active">TWD</button>
+        <button type="button" data-curr="USD">USD</button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="travelCancelBtn" class="btn-secondary">取消</button>
+        <button type="submit" class="btn-primary">儲存</button>
+      </div>
+    </form>
+
+    <div id="travelCard" class="card ticket" hidden>
+      <div class="ticket-row">
+        <div>
+          <div class="ticket-title" id="travelLabel"></div>
+          <div class="ticket-sub" id="travelRange"></div>
+        </div>
+        <div class="ticket-actions">
+          <button type="button" id="travelEditBtn" class="icon-btn" aria-label="編輯">✎</button>
+          <button type="button" id="travelDeleteBtn" class="icon-btn" aria-label="刪除">✕</button>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill ok"></div>
+        <span id="progressPlane" class="progress-plane">✈️</span>
+      </div>
+      <div class="ticket-numbers"><span id="travelSpent"></span> / <span id="travelBudget"></span></div>
+      <div class="ticket-status" id="travelStatus"></div>
+      <div class="ticket-daily" id="travelDaily"></div>
+    </div>
+  </section>
+
+  <section id="view-settings" class="view">
+    <div class="card">
+      <h3>匯率設定</h3>
+      <div class="field-label">1 美元 = <input type="number" id="rateInput" step="0.01" min="0"> 台幣</div>
+      <p class="hint">僅用於統計換算與旅行預算試算,不會改變原始記錄的幣別。</p>
+    </div>
+    <div class="card">
+      <h3>資料備份</h3>
+      <div class="btn-row">
+        <button type="button" id="exportCsv" class="btn-secondary">匯出 CSV</button>
+        <button type="button" id="exportJson" class="btn-secondary">匯出 JSON 備份</button>
+        <label class="file-btn">匯入 JSON 備份<input type="file" id="importFile" accept="application/json" hidden></label>
+      </div>
+      <p class="hint">資料儲存在這個瀏覽器裡,清除瀏覽器資料或換裝置會遺失,建議定期匯出備份。</p>
+    </div>
+    <div class="card danger">
+      <h3>清除所有資料</h3>
+      <button type="button" id="clearData" class="btn-danger">清除全部記帳資料</button>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabbar">
+  <button type="button" class="tab active" data-view="home"><span class="tab__icon">📝</span><span>記帳</span></button>
+  <button type="button" class="tab" data-view="stats"><span class="tab__icon">📊</span><span>統計</span></button>
+  <button type="button" class="tab" data-view="travel"><span class="tab__icon">🧳</span><span>旅行</span></button>
+  <button type="button" class="tab" data-view="settings"><span class="tab__icon">⚙️</span><span>設定</span></button>
+</nav>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+(function(){
+  "use strict";
+  var STORAGE_KEY = "630-ledger-v1";
+
+  var EXPENSE_CATS = [
+    {key:"food",label:"餐飲",emoji:"🍜",color:"--c1"},
+    {key:"transit",label:"交通",emoji:"🚌",color:"--c2"},
+    {key:"shopping",label:"購物",emoji:"🛍️",color:"--c3"},
+    {key:"fun",label:"娛樂",emoji:"🎬",color:"--c4"},
+    {key:"stay",label:"住宿",emoji:"🏨",color:"--c5"},
+    {key:"medical",label:"醫療",emoji:"💊",color:"--c6"},
+    {key:"study",label:"教材",emoji:"📚",color:"--c7"},
+    {key:"other",label:"其他",emoji:"🧾",color:"--c8"}
+  ];
+  var INCOME_CATS = [
+    {key:"tutor",label:"家教收入",emoji:"✏️"},
+    {key:"job",label:"打工薪資",emoji:"💼"},
+    {key:"scholarship",label:"獎助學金",emoji:"🎓"},
+    {key:"otherIncome",label:"其他收入",emoji:"💰"}
+  ];
+  var CAT_MAP = {};
+  EXPENSE_CATS.forEach(function(c){ CAT_MAP[c.key] = c; });
+  INCOME_CATS.forEach(function(c){ CAT_MAP[c.key] = c; });
+
+  function defaultState(){
+    return { transactions: [], settings: { rate: 32.5, travelGoal: null } };
+  }
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      if(!parsed || !Array.isArray(parsed.transactions)) return defaultState();
+      if(!parsed.settings) parsed.settings = defaultState().settings;
+      if(typeof parsed.settings.rate !== "number") parsed.settings.rate = 32.5;
+      if(typeof parsed.settings.travelGoal === "undefined") parsed.settings.travelGoal = null;
+      return parsed;
+    }catch(e){ return defaultState(); }
+  }
+  var state = load();
+  function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+  function todayStr(){
+    var d = new Date();
+    var local = new Date(d.getTime() - d.getTimezoneOffset()*60000);
+    return local.toISOString().slice(0,10);
+  }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function convert(amount, from, to){
+    if(from === to) return amount;
+    var rate = state.settings.rate || 32.5;
+    if(from === "USD" && to === "TWD") return amount * rate;
+    if(from === "TWD" && to === "USD") return amount / rate;
+    return amount;
+  }
+  function fmtMoney(amount, curr){
+    var symbol = curr === "USD" ? "US$" : "NT$";
+    var rounded = Math.round(amount * 100) / 100;
+    return symbol + rounded.toLocaleString("zh-Hant-TW", {maximumFractionDigits:2});
+  }
+  function formatDateLabel(dateStr){
+    var today = todayStr();
+    var y = new Date(today); y.setDate(y.getDate()-1);
+    var yesterday = new Date(y.getTime() - y.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    if(dateStr === today) return "今天";
+    if(dateStr === yesterday) return "昨天";
+    var d = new Date(dateStr);
+    var weekdays = ["週日","週一","週二","週三","週四","週五","週六"];
+    return (d.getMonth()+1) + "月" + d.getDate() + "日 " + weekdays[d.getDay()];
+  }
+
+  // ---- element refs ----
+  var el = {};
+  ["typeSeg","currencySeg","amountInput","categoryChips","dateInput","noteInput","entryForm",
+   "txList","sumExpense","sumIncome","monthLabel","prevMonth","nextMonth","statExpense","statIncome",
+   "statNet","donutChart","donutCenter","legendList","trendChart","travelEmpty","travelForm","travelCard",
+   "glLabel","glStart","glEnd","glBudget","glCurrencySeg","travelSetupBtn","travelCancelBtn","travelEditBtn",
+   "travelDeleteBtn","travelLabel","travelRange","travelSpent","travelBudget","travelStatus","travelDaily",
+   "progressFill","progressPlane","rateInput","exportCsv","exportJson","importFile","clearData",
+   "modalRoot","toastRoot"].forEach(function(id){ el[id] = document.getElementById(id); });
+
+  var entryType = "expense";
+  var entryCurrency = "TWD";
+  var entryCategory = EXPENSE_CATS[0].key;
+  var travelEntryCurrency = "TWD";
+  var travelEditing = false;
+  var statsCursor = (function(){ var d=new Date(); return {y:d.getFullYear(), m:d.getMonth()}; })();
+
+  // ---- modal / toast ----
+  function showConfirm(message, onConfirm){
+    el.modalRoot.innerHTML =
+      '<div class="modal-overlay"><div class="modal-box">' +
+      "<p>" + escapeHtml(message) + "</p>" +
+      '<div class="modal-actions">' +
+      '<button type="button" class="btn-secondary" id="modalCancel">取消</button>' +
+      '<button type="button" class="btn-danger" id="modalOk">確定</button>' +
+      "</div></div></div>";
+    document.getElementById("modalCancel").onclick = function(){ el.modalRoot.innerHTML = ""; };
+    document.getElementById("modalOk").onclick = function(){ el.modalRoot.innerHTML = ""; onConfirm(); };
+  }
+  var toastTimer = null;
+  function showToast(msg, actionLabel, actionFn){
+    el.toastRoot.innerHTML = '<div class="toast">' + escapeHtml(msg) +
+      (actionLabel ? '<button type="button" id="toastAction">' + escapeHtml(actionLabel) + "</button>" : "") +
+      "</div>";
+    if(actionLabel){
+      document.getElementById("toastAction").onclick = function(){ el.toastRoot.innerHTML = ""; actionFn(); };
+    }
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.toastRoot.innerHTML = ""; }, 4500);
+  }
+
+  // ---- data ops ----
+  function addTransaction(tx){ state.transactions.push(tx); save(); }
+  function deleteTransaction(id){
+    var idx = state.transactions.findIndex(function(t){ return t.id === id; });
+    if(idx === -1) return null;
+    var removed = state.transactions.splice(idx,1)[0];
+    save();
+    return removed;
+  }
+
+  function monthKey(y,m){ return y + "-" + String(m+1).padStart(2,"0"); }
+  function computeMonthAgg(y,m){
+    var key = monthKey(y,m);
+    var expenseTWD=0, incomeTWD=0, byCat={};
+    state.transactions.forEach(function(t){
+      if(t.date.slice(0,7) !== key) return;
+      var twd = convert(t.amount, t.currency, "TWD");
+      if(t.type === "expense"){ expenseTWD += twd; byCat[t.category] = (byCat[t.category]||0) + twd; }
+      else { incomeTWD += twd; }
+    });
+    return {expenseTWD:expenseTWD, incomeTWD:incomeTWD, netTWD:incomeTWD-expenseTWD, byCat:byCat};
+  }
+
+  // ---- render: home ----
+  function renderChips(){
+    var cats = entryType === "expense" ? EXPENSE_CATS : INCOME_CATS;
+    if(!cats.some(function(c){ return c.key === entryCategory; })) entryCategory = cats[0].key;
+    el.categoryChips.innerHTML = cats.map(function(c){
+      return '<button type="button" class="chip' + (c.key===entryCategory?" active":"") + '" data-cat="' + c.key + '">' + c.emoji + " " + c.label + "</button>";
+    }).join("");
+  }
+  function renderTxList(){
+    var txs = state.transactions.slice().sort(function(a,b){
+      if(a.date !== b.date) return b.date < a.date ? -1 : 1;
+      return b.createdAt - a.createdAt;
+    });
+    if(txs.length === 0){ el.txList.innerHTML = '<div class="empty-state">還沒有記錄,記下第一筆吧</div>'; return; }
+    var html = "", lastDate = null;
+    txs.forEach(function(t){
+      if(t.date !== lastDate){ html += '<div class="date-group">' + formatDateLabel(t.date) + "</div>"; lastDate = t.date; }
+      var cat = CAT_MAP[t.category] || {label:t.category, emoji:"🧾"};
+      var sign = t.type === "income" ? "+" : "−";
+      html += '<div class="tx-row" data-id="' + t.id + '">' +
+        '<div class="tx-row__icon">' + cat.emoji + "</div>" +
+        '<div class="tx-row__main"><div class="tx-row__cat">' + escapeHtml(cat.label) + "</div>" +
+        (t.note ? '<div class="tx-row__note">' + escapeHtml(t.note) + "</div>" : "") + "</div>" +
+        '<div class="tx-row__amount' + (t.type==="income"?" income":"") + '">' + sign + fmtMoney(t.amount, t.currency) + "</div>" +
+        '<button type="button" class="tx-row__del" data-del="' + t.id + '" aria-label="刪除">✕</button>' +
+        "</div>";
+    });
+    el.txList.innerHTML = html;
+  }
+  function renderHome(){
+    var now = new Date();
+    var agg = computeMonthAgg(now.getFullYear(), now.getMonth());
+    el.sumExpense.textContent = fmtMoney(agg.expenseTWD, "TWD");
+    el.sumIncome.textContent = fmtMoney(agg.incomeTWD, "TWD");
+    renderChips();
+    renderTxList();
+  }
+
+  // ---- render: stats ----
+  function renderDonut(agg){
+    var entries = EXPENSE_CATS.map(function(c){ return {key:c.key,label:c.label,emoji:c.emoji,color:c.color,amt:agg.byCat[c.key]||0}; })
+      .filter(function(c){ return c.amt > 0; })
+      .sort(function(a,b){ return b.amt - a.amt; });
+    var total = entries.reduce(function(s,c){ return s + c.amt; }, 0);
+    if(total <= 0){
+      el.donutCenter.innerHTML = '<div class="donut-center__label">尚無支出</div>';
+      el.donutChart.innerHTML = '<circle cx="50" cy="50" r="40" fill="none" stroke="var(--line)" stroke-width="12"/>';
+      el.legendList.innerHTML = '<div class="empty-state">本月還沒有支出紀錄</div>';
+      return;
+    }
+    el.donutCenter.innerHTML = '<div class="donut-center__amt">' + fmtMoney(total,"TWD") + '</div><div class="donut-center__label">本月支出</div>';
+    var circumference = 2 * Math.PI * 40;
+    var cumulative = 0;
+    var arcs = '<circle cx="50" cy="50" r="40" fill="none" stroke="var(--line)" stroke-width="12"/>';
+    entries.forEach(function(c){
+      var pct = c.amt / total;
+      var len = pct * circumference;
+      var gap = entries.length > 1 ? 2 : 0;
+      var segLen = Math.max(len - gap, 0);
+      var offset = -(cumulative + gap/2);
+      arcs += '<circle cx="50" cy="50" r="40" fill="none" stroke="var(' + c.color + ')" stroke-width="12" ' +
+        'stroke-dasharray="' + segLen + " " + (circumference - segLen) + '" stroke-dashoffset="' + offset + '" ' +
+        'transform="rotate(-90 50 50)"><title>' + escapeHtml(c.label) + " " + fmtMoney(c.amt,"TWD") + "</title></circle>";
+      cumulative += len;
+    });
+    el.donutChart.innerHTML = arcs;
+    el.legendList.innerHTML = entries.map(function(c){
+      return '<div class="legend-row"><span class="swatch" style="background:var(' + c.color + ')"></span>' +
+        '<span class="legend-name">' + c.emoji + " " + escapeHtml(c.label) + "</span>" +
+        '<span class="legend-amt">' + fmtMoney(c.amt,"TWD") + "</span>" +
+        '<span class="legend-pct">' + Math.round(c.amt/total*100) + "%</span></div>";
+    }).join("");
+  }
+  function renderTrend(){
+    var months = [];
+    for(var i=5;i>=0;i--){
+      var m = statsCursor.m - i, y = statsCursor.y;
+      while(m < 0){ m += 12; y -= 1; }
+      months.push({y:y,m:m});
+    }
+    var aggs = months.map(function(mo){ return {y:mo.y,m:mo.m,val:computeMonthAgg(mo.y,mo.m).expenseTWD}; });
+    var max = Math.max.apply(null, aggs.map(function(a){ return a.val; }).concat([1]));
+    el.trendChart.innerHTML = aggs.map(function(a){
+      var isCurrent = a.y === statsCursor.y && a.m === statsCursor.m;
+      var h = a.val > 0 ? Math.max((a.val/max)*100, 6) : 2;
+      return '<div class="trend-bar-wrap"><div class="trend-bar-track">' +
+        '<div class="trend-bar' + (isCurrent?" current":"") + '" style="height:' + h + '%"></div></div>' +
+        '<span class="trend-label' + (isCurrent?" current":"") + '">' + (a.m+1) + "月</span></div>";
+    }).join("");
+  }
+  function renderStats(){
+    el.monthLabel.textContent = statsCursor.y + " 年 " + (statsCursor.m+1) + " 月";
+    var agg = computeMonthAgg(statsCursor.y, statsCursor.m);
+    el.statExpense.textContent = fmtMoney(agg.expenseTWD,"TWD");
+    el.statIncome.textContent = fmtMoney(agg.incomeTWD,"TWD");
+    el.statNet.textContent = (agg.netTWD>=0?"+":"") + fmtMoney(agg.netTWD,"TWD");
+    renderDonut(agg);
+    renderTrend();
+  }
+
+  // ---- render: travel ----
+  function setCurrencySeg(segEl, value){
+    Array.prototype.forEach.call(segEl.querySelectorAll("button"), function(b){
+      b.classList.toggle("active", b.dataset.curr === value);
+    });
+  }
+  function renderTravel(){
+    var goal = state.settings.travelGoal;
+    el.travelEmpty.hidden = true; el.travelForm.hidden = true; el.travelCard.hidden = true;
+    if(travelEditing || !goal){
+      if(!goal && !travelEditing){ el.travelEmpty.hidden = false; return; }
+      el.travelForm.hidden = false;
+      if(goal){
+        el.glLabel.value = goal.label; el.glStart.value = goal.start; el.glEnd.value = goal.end;
+        el.glBudget.value = goal.budget; travelEntryCurrency = goal.currency;
+      }
+      setCurrencySeg(el.glCurrencySeg, travelEntryCurrency);
+      return;
+    }
+    el.travelCard.hidden = false;
+    var spent = 0;
+    state.transactions.forEach(function(t){
+      if(t.type === "expense" && t.date >= goal.start && t.date <= goal.end){
+        spent += convert(t.amount, t.currency, goal.currency);
+      }
+    });
+    var budget = goal.budget;
+    var ratio = budget > 0 ? spent / budget : 0;
+    var today = todayStr();
+    var startD = new Date(goal.start), endD = new Date(goal.end), todayD = new Date(today);
+    var totalDays = Math.round((endD - startD)/86400000) + 1;
+    var statusText, daysRemaining;
+    if(today < goal.start){
+      var untilStart = Math.round((startD - todayD)/86400000);
+      statusText = "尚未開始," + untilStart + " 天後開始";
+      daysRemaining = totalDays;
+    } else if(today > goal.end){
+      statusText = "行程已結束";
+      daysRemaining = 0;
+    } else {
+      daysRemaining = Math.round((endD - todayD)/86400000) + 1;
+      statusText = "剩餘 " + daysRemaining + " 天";
+    }
+    var remaining = budget - spent;
+    var dailyAllowance = daysRemaining > 0 ? remaining / daysRemaining : null;
+    el.travelLabel.textContent = goal.label || "旅行預算";
+    el.travelRange.textContent = goal.start + " ~ " + goal.end;
+    el.travelSpent.textContent = fmtMoney(spent, goal.currency);
+    el.travelBudget.textContent = fmtMoney(budget, goal.currency);
+    el.travelStatus.textContent = statusText;
+    var fillPct = Math.min(Math.max(ratio*100,0),100);
+    el.progressFill.style.width = fillPct + "%";
+    el.progressPlane.style.left = fillPct + "%";
+    el.progressFill.className = "progress-fill " + (ratio>1?"critical":ratio>0.8?"warning":"ok");
+    el.travelDaily.textContent = dailyAllowance != null
+      ? "平均每天還可花 " + fmtMoney(Math.max(dailyAllowance,0), goal.currency)
+      : "";
+  }
+
+  function renderSettings(){ el.rateInput.value = state.settings.rate; }
+  function renderAll(){ renderHome(); renderStats(); renderTravel(); renderSettings(); }
+
+  // ---- events: tabbar ----
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(btn){
+    btn.addEventListener("click", function(){
+      document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+      document.getElementById("view-" + btn.dataset.view).classList.add("active");
+      document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t===btn); });
+    });
+  });
+
+  // ---- events: entry form ----
+  el.typeSeg.addEventListener("click", function(e){
+    var btn = e.target.closest("[data-type]"); if(!btn) return;
+    entryType = btn.dataset.type;
+    Array.prototype.forEach.call(el.typeSeg.querySelectorAll("button"), function(b){ b.classList.toggle("active", b===btn); });
+    renderChips();
+  });
+  el.currencySeg.addEventListener("click", function(e){
+    var btn = e.target.closest("[data-curr]"); if(!btn) return;
+    entryCurrency = btn.dataset.curr;
+    setCurrencySeg(el.currencySeg, entryCurrency);
+  });
+  el.categoryChips.addEventListener("click", function(e){
+    var btn = e.target.closest("[data-cat]"); if(!btn) return;
+    entryCategory = btn.dataset.cat;
+    renderChips();
+  });
+  el.entryForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var amountVal = parseFloat(el.amountInput.value);
+    if(!amountVal || amountVal <= 0){ showToast("請輸入正確金額"); return; }
+    addTransaction({
+      id: uid(), type: entryType, amount: amountVal, currency: entryCurrency,
+      category: entryCategory, date: el.dateInput.value || todayStr(),
+      note: el.noteInput.value.trim(), createdAt: Date.now()
+    });
+    el.amountInput.value = ""; el.noteInput.value = ""; el.dateInput.value = todayStr();
+    renderAll();
+    showToast("已記錄一筆");
+  });
+  el.txList.addEventListener("click", function(e){
+    var delBtn = e.target.closest("[data-del]"); if(!delBtn) return;
+    var removed = deleteTransaction(delBtn.dataset.del);
+    renderAll();
+    if(removed) showToast("已刪除一筆記錄", "復原", function(){ state.transactions.push(removed); save(); renderAll(); });
+  });
+
+  // ---- events: stats ----
+  el.prevMonth.addEventListener("click", function(){
+    statsCursor.m--; if(statsCursor.m<0){ statsCursor.m=11; statsCursor.y--; } renderStats();
+  });
+  el.nextMonth.addEventListener("click", function(){
+    statsCursor.m++; if(statsCursor.m>11){ statsCursor.m=0; statsCursor.y++; } renderStats();
+  });
+
+  // ---- events: travel ----
+  el.travelSetupBtn.addEventListener("click", function(){
+    travelEditing = true;
+    if(!state.settings.travelGoal){
+      el.glLabel.value = "美國工作"; el.glStart.value = "2026-06-01"; el.glEnd.value = "2026-09-15";
+      el.glBudget.value = ""; travelEntryCurrency = "TWD";
+    }
+    renderTravel();
+  });
+  el.travelCancelBtn.addEventListener("click", function(){ travelEditing = false; renderTravel(); });
+  el.travelEditBtn.addEventListener("click", function(){ travelEditing = true; renderTravel(); });
+  el.travelDeleteBtn.addEventListener("click", function(){
+    showConfirm("確定要刪除這個旅行預算設定嗎?", function(){
+      state.settings.travelGoal = null; save(); travelEditing = false; renderTravel();
+    });
+  });
+  el.glCurrencySeg.addEventListener("click", function(e){
+    var btn = e.target.closest("[data-curr]"); if(!btn) return;
+    travelEntryCurrency = btn.dataset.curr;
+    setCurrencySeg(el.glCurrencySeg, travelEntryCurrency);
+  });
+  el.travelForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    if(new Date(el.glEnd.value) < new Date(el.glStart.value)){ showToast("結束日期不能早於開始日期"); return; }
+    var budget = parseFloat(el.glBudget.value) || 0;
+    state.settings.travelGoal = {
+      label: el.glLabel.value.trim() || "旅行預算",
+      start: el.glStart.value, end: el.glEnd.value,
+      budget: budget, currency: travelEntryCurrency
+    };
+    save(); travelEditing = false; renderTravel();
+    showToast("旅行預算已儲存");
+  });
+
+  // ---- events: settings ----
+  el.rateInput.addEventListener("change", function(){
+    var v = parseFloat(el.rateInput.value);
+    if(v > 0){ state.settings.rate = v; save(); renderAll(); showToast("匯率已更新"); }
+  });
+  function csvEscape(v){
+    var s = String(v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
+  }
+  function downloadFile(content, filename, mime){
+    var blob = new Blob([content], {type: mime});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 1000);
+  }
+  el.exportCsv.addEventListener("click", function(){
+    var rows = [["日期","類型","分類","幣別","金額","備註"]];
+    state.transactions.slice().sort(function(a,b){ return a.date < b.date ? -1 : 1; }).forEach(function(t){
+      rows.push([t.date, t.type==="income"?"收入":"支出", (CAT_MAP[t.category]||{}).label||t.category, t.currency, t.amount, t.note||""]);
+    });
+    var csv = "﻿" + rows.map(function(r){ return r.map(csvEscape).join(","); }).join("\r\n");
+    downloadFile(csv, "630記帳_" + todayStr() + ".csv", "text/csv;charset=utf-8;");
+  });
+  el.exportJson.addEventListener("click", function(){
+    downloadFile(JSON.stringify(state, null, 2), "630記帳備份_" + todayStr() + ".json", "application/json");
+  });
+  el.importFile.addEventListener("change", function(e){
+    var file = e.target.files[0]; if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var parsed = JSON.parse(reader.result);
+        if(!Array.isArray(parsed.transactions)) throw new Error("bad format");
+        showConfirm("匯入將會覆蓋目前所有資料(共 " + state.transactions.length + " 筆),確定要繼續嗎?", function(){
+          state = parsed;
+          if(!state.settings) state.settings = defaultState().settings;
+          save(); renderAll(); showToast("已匯入備份");
+        });
+      }catch(err){ showToast("檔案格式不正確,無法匯入"); }
+      el.importFile.value = "";
+    };
+    reader.readAsText(file);
+  });
+  el.clearData.addEventListener("click", function(){
+    showConfirm("確定要清除所有記帳資料嗎?此動作無法復原,建議先匯出備份。", function(){
+      state = defaultState(); save(); renderAll(); showToast("資料已清除");
+    });
+  });
+
+  // ---- init ----
+  el.dateInput.value = todayStr();
+  renderAll();
+})();
+</script>
